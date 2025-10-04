@@ -3,9 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <title>Vite + React</title>
+    <!-- prevent flash of unstyled content by hiding root until app removes this class -->
+    <style> .hide-until-ready { visibility: hidden !important; } </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root" class="hide-until-ready"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

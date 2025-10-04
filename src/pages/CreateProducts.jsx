@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
 
@@ -15,6 +15,19 @@ function CreateProducts() {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
+  const nameRef = useRef(null);
+  const [nameError, setNameError] = useState(false);
+
+  // Auto-dismiss success/error banners
+  useEffect(() => {
+    if (!error && !success) return;
+    const t = setTimeout(() => {
+      setError("");
+      setSuccess("");
+      setNameError(false);
+    }, 3500);
+    return () => clearTimeout(t);
+  }, [error, success]);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -29,6 +42,11 @@ function CreateProducts() {
   const handleChange = e => {
     const { name, value } = e.target;
     setForm(prev => ({ ...prev, [name]: value }));
+    // clear name-specific error when user edits the name
+    if (name === 'name') {
+      setNameError(false);
+      setError('');
+    }
   };
 
   const handleFile = e => {
@@ -53,7 +71,7 @@ function CreateProducts() {
 
       const token = localStorage.getItem("token");
       await axios.post(
-        `${import.meta.env.VITE_API_URL}/api/products/create`,
+        `${import.meta.env.VITE_API_URL}/products/create`,
         data,
         {
           headers: {
@@ -64,7 +82,8 @@ function CreateProducts() {
       );
 
       // Show success and reset form
-      setSuccess("Product created successfully");
+        setSuccess("Product created successfully");
+        setNameError(false);
       setForm({
         name: "",
         price: "",
@@ -77,11 +96,18 @@ function CreateProducts() {
       // Optionally navigate to admin list:
       // navigate("/admin?success=Product%20created%20successfully");
     } catch (err) {
-      const msg =
-        err.response?.data?.message ||
-        err.message ||
-        "Failed to create product";
-      setError(msg);
+      const status = err.response?.status;
+      const backendMsg = err.response?.data?.message;
+      if (status === 409) {
+        // duplicate product - show top banner
+        const msg = backendMsg || "This product already exists.";
+        setError(msg);
+        setNameError(true);
+        try { nameRef.current?.focus(); } catch (e) {}
+      } else {
+        const msg = backendMsg || err.message || "Failed to create product";
+        setError(msg);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -92,13 +118,13 @@ function CreateProducts() {
 
       {/* Success banner */}
       {success && (
-        <div className="absolute top-5 left-1/2 -translate-x-1/2 -translate-y-1/2 p-3 rounded-md bg-blue-500">
-          <span className="inline-block mt-1 mb-1 text-white">{success}</span>
+        <div className="fixed bottom-6 right-6 z-50">
+          <div className="bg-blue-500 text-white px-4 py-2 rounded-md shadow">{success}</div>
         </div>
       )}
       {error && (
-        <div className="absolute top-5 left-1/2 -translate-x-1/2 -translate-y-1/2 p-3 rounded-md bg-red-500">
-          <span className="inline-block mt-1 mb-1 text-white">{error}</span>
+        <div className="fixed bottom-6 right-6 z-50">
+          <div className="bg-red-500 text-white px-4 py-2 rounded-md shadow">{error}</div>
         </div>
       )}
 
@@ -142,9 +168,11 @@ function CreateProducts() {
                     name="name"
                     type="text"
                     placeholder="Product Name"
-                    className="border p-2 rounded w-full"
+                    className={`border p-2 rounded w-full ${nameError ? 'border-red-500 ring-2 ring-red-300' : ''}`}
                     value={form.name}
                     onChange={handleChange}
+                    ref={nameRef}
+                    aria-invalid={nameError}
                     required
                   />
                   <input

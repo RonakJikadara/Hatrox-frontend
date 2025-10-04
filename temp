@@ -1,0 +1,254 @@
+import React, { useState, useEffect } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+// ✅ SpecialOfferSlider Component
+function SpecialOfferSlider({ products }) {
+  const [current, setCurrent] = useState(0);
+
+  const topDeals = products
+    .filter((p) => parseInt(p.discount) > 50)
+    .slice(0, 6); // top 6 deals with >50% discount
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % topDeals.length);
+    }, 2000); // 1 second
+    return () => clearInterval(timer);
+  }, [topDeals.length]);
+
+  const prevSlide = () => {
+    setCurrent((prev) => (prev === 0 ? topDeals.length - 1 : prev - 1));
+  };
+
+  const nextSlide = () => {
+    setCurrent((prev) => (prev + 1) % topDeals.length);
+  };
+
+  if (topDeals.length === 0) return null;
+
+  return (
+    <div className="relative w-full max-w-4xl mx-auto mt-6">
+      <div className="relative h-80 md:h-96 flex items-center justify-center bg-gray-200 rounded-lg overflow-hidden shadow-lg">
+        <img
+          src={topDeals[current].images[0]}
+          alt={topDeals[current].title}
+          className="object-contain max-h-full transition-all duration-500"
+        />
+        <div className="absolute bottom-4 left-4 bg-black text-white px-3 py-1 rounded text-sm font-bold">
+          {topDeals[current].discount} OFF
+        </div>
+
+        {/* Navigation Buttons */}
+        <button
+          onClick={prevSlide}
+          className="absolute left-2 top-1/2 -translate-y-1/2 bg-white rounded-full p-2 shadow hover:bg-gray-100 transition"
+        >
+          <ChevronLeft size={24} />
+        </button>
+        <button
+          onClick={nextSlide}
+          className="absolute right-2 top-1/2 -translate-y-1/2 bg-white rounded-full p-2 shadow hover:bg-gray-100 transition"
+        >
+          <ChevronRight size={24} />
+        </button>
+      </div>
+      <h3 className="text-center mt-3 font-semibold text-lg">
+        {topDeals[current].title}
+      </h3>
+      <p className="text-center text-gray-700">${topDeals[current].price}</p>
+    </div>
+  );
+}
+
+// ✅ ProductCard Component
+function ProductCard({ product }) {
+  const [current, setCurrent] = useState(0);
+  const images = product.images || [product.img];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % images.length);
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [images.length]);
+
+  const prevSlide = () => setCurrent((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  const nextSlide = () => setCurrent((prev) => (prev + 1) % images.length);
+
+  return (
+    <div className="bg-white rounded-lg shadow hover:scale-[1.02] transition p-3 mb-5 cursor-pointer">
+      <div className="relative h-64 flex items-center justify-center bg-[#e4e1e3] overflow-hidden">
+        <img
+          src={images[current]}
+          alt={product.title}
+          className="max-h-48 object-contain transition-all duration-500"
+        />
+        <span className="absolute top-2 left-2 bg-black text-white text-xs px-2 py-1 rounded">
+          {product.discount}
+        </span>
+        {images.length > 1 && (
+          <>
+            <button onClick={prevSlide} className="absolute left-2 top-1/2 -translate-y-1/2 bg-white rounded-full p-1 shadow">
+              <ChevronLeft size={18} />
+            </button>
+            <button onClick={nextSlide} className="absolute right-2 top-1/2 -translate-y-1/2 bg-white rounded-full p-1 shadow">
+              <ChevronRight size={18} />
+            </button>
+          </>
+        )}
+      </div>
+      <div className="mt-3">
+        <h3 className="font-medium text-sm mb-2">{product.title}</h3>
+        <div className="flex gap-2 items-center mb-2">
+          <span className="font-bold">${product.price}</span>
+          <span className="line-through text-gray-500">${product.oldPrice}</span>
+        </div>
+        <div className="flex justify-between text-sm text-gray-600">
+          <span>⭐ {product.rating} ({product.reviews})</span>
+          <span>{product.sold}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ✅ Ecommerce Component
+export default function Ecommerce() {
+  const [cartCount, setCartCount] = useState(3);
+  const [wishlistCount] = useState(12);
+  const [search, setSearch] = useState("");
+
+  const handleCart = () => setCartCount(cartCount + 1);
+  const handleSearch = () => {
+    if (search.trim() !== "") {
+      alert(`Searching for: ${search}`);
+      setSearch("");
+    }
+  };
+
+  const products = [
+    {
+      title: "Wireless Bluetooth Earbuds",
+      price: 12.99,
+      oldPrice: 37.99,
+      discount: "65",
+      rating: 4.5,
+      reviews: "1.2K",
+      sold: "500+ sold",
+      images: [
+        "https://placehold.co/500x500/e4e1e3/000?text=Earbuds+1",
+        "https://placehold.co/500x500/e4e1e3/000?text=Earbuds+2",
+      ],
+    },
+    {
+      title: "Smart Watch with Heart Rate",
+      price: 29.99,
+      oldPrice: 99.99,
+      discount: "70",
+      rating: 4,
+      reviews: "856",
+      sold: "1.1K+ sold",
+      images: ["https://placehold.co/500x500/e4e1e3/000?text=Watch+1"],
+    },
+    {
+      title: "Gaming Mouse RGB",
+      price: 19.99,
+      oldPrice: 59.99,
+      discount: "66",
+      rating: 4.2,
+      reviews: "520",
+      sold: "700+ sold",
+      images: ["https://placehold.co/500x500/e4e1e3/000?text=Mouse+1"],
+    },
+    {
+      title: "Mechanical Keyboard",
+      price: 49.99,
+      oldPrice: 129.99,
+      discount: "61",
+      rating: 4.7,
+      reviews: "1.5K",
+      sold: "900+ sold",
+      images: ["https://placehold.co/500x500/e4e1e3/000?text=Keyboard+1"],
+    },
+    {
+      title: "Portable Speaker",
+      price: 22.99,
+      oldPrice: 59.99,
+      discount: "62",
+      rating: 4.1,
+      reviews: "620",
+      sold: "400+ sold",
+      images: ["https://placehold.co/500x500/e4e1e3/000?text=Speaker+1"],
+    },
+    {
+      title: "Smartphone Case",
+      price: 5.99,
+      oldPrice: 15.99,
+      discount: "62",
+      rating: 3.9,
+      reviews: "300",
+      sold: "1K+ sold",
+      images: ["https://placehold.co/500x500/e4e1e3/000?text=Case+1"],
+    },
+    {
+      title: "Laptop Stand",
+      price: 15.99,
+      oldPrice: 39.99,
+      discount: "60",
+      rating: 4.3,
+      reviews: "710",
+      sold: "600+ sold",
+      images: ["https://placehold.co/500x500/e4e1e3/000?text=Stand+1"],
+    },
+    {
+      title: "USB-C Hub",
+      price: 18.99,
+      oldPrice: 49.99,
+      discount: "62",
+      rating: 4.0,
+      reviews: "480",
+      sold: "350+ sold",
+      images: ["https://placehold.co/500x500/e4e1e3/000?text=Hub+1"],
+    },
+    {
+      title: "Action Camera",
+      price: 59.99,
+      oldPrice: 149.99,
+      discount: "60",
+      rating: 4.6,
+      reviews: "920",
+      sold: "550+ sold",
+      images: ["https://placehold.co/500x500/e4e1e3/000?text=Camera+1"],
+    },
+    {
+      title: "Fitness Tracker",
+      price: 24.99,
+      oldPrice: 69.99,
+      discount: "64",
+      rating: 4.2,
+      reviews: "780",
+      sold: "620+ sold",
+      images: ["https://placehold.co/500x500/e4e1e3/000?text=Tracker+1"],
+    },
+  ];
+
+  return (
+    <div className="bg-[#e4e1e3] text-black min-h-screen">
+      {/* Hero Slider */}
+      <section className="bg-gray-100 py-10">
+        <h2 className="text-2xl font-bold text-center">Special Offers</h2>
+        <SpecialOfferSlider products={products} />
+      </section>
+
+      {/* Flash Deals */}
+      <section className="px-4 py-10">
+        <h2 className="flex items-center gap-2 text-xl font-semibold mb-6">Flash Deals</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {products.map((p, i) => (
+            <ProductCard key={i} product={p} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

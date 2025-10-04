@@ -21,18 +21,22 @@ function OwnerLogin() {
       return;
     }
 
+
+
     try {
       setLoading(true);
       const res = await axios.post(
-        `${import.meta.env.VITE_API_URL}/api/owners/login`,
-        { email, password }
+        `${import.meta.env.VITE_API_URL}/owners/login`,
+        { email, password }, { 
+        withCredentials: true 
+      }
       );
 
       // Store JWT token for authentication
       localStorage.setItem("token", res.data.token);
 
       setSuccess("Login successful! Redirecting...");
-      setTimeout(() => navigate("/admin"), 1000);
+      setTimeout(() => navigate("/admin/dashboard"), 1000);
     } catch (err) {
       setError(err.response?.data?.message || "Invalid credentials");
     } finally {
@@ -57,37 +61,32 @@ function OwnerLogin() {
         </div>
       )}
 
-      <div className="w-full h-screen flex px-20">
-        <div className="w-1/2 flex items-center justify-center h-screen">
-          <div className="w-full px-32">
-            <h4 className="text-2xl capitalize mb-5">Admin Access</h4>
-            <form autoComplete="off" onSubmit={handleSubmit}>
-              <input
-                className="block bg-zinc-100 w-full px-3 py-2 border-[1px] rounded-md mb-3 border-zinc-200"
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <input
-                className="block bg-zinc-100 w-full px-3 py-2 border-[1px] rounded-md mb-3 border-zinc-200"
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                className="px-5 rounded-full py-3 mt-2 bg-blue-500 text-white disabled:opacity-70"
-              >
-                {loading ? "Logging in..." : "Login"}
-              </button>
-            </form>
-          </div>
-        </div>
-      </div>
-
+      {/*Design part */}
+      <section className="mx-auto w-full max-w-md rounded-2xl bg-zinc-300 mt-64 ring-1 backdrop-blur-md ring-white/15 p-10 text-black border border-black">
+        <h1 className="text-3xl font-serif ml-20  ">Admin Access</h1>
+        <form className="mt-5 space-y-3" autoComplete="off" onSubmit={handleSubmit}>
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            className="w-full rounded-md bg-white/15 px-3 py-2 text-zinc-800 placeholder-zinc-800 font-semibold outline-none ring-1 ring-white/20 focus:ring-2 focus:ring-white/40 border border-white"
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            className="w-full rounded-md bg-white/15 px-3 py-2 text-zinc-800 placeholder-zinc-800 font-semibold outline-none  ring-1 ring-white/20 focus:ring-2 focus:ring-white/40 border border-white"
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-md bg-white text-lg text-gray-900 px-4 py-2.5 font-medium hover:bg-gray-200"
+          >{loading ? "Logging in..." : "Login"}
+          </button>
+        </form>
+      </section>
     </>
   );
 }
